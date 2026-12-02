@@ -8,6 +8,7 @@ const footerLinks = [
   ["Education", "education"],
   ["Skills", "skills"],
   ["Projects", "projects"],
+  ["Achievements", "achievements"],
   ["Contact", "contact"],
 ] as const;
 
