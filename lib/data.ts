@@ -1,0 +1,175 @@
+import type { PortfolioData } from "@/types/portfolio";
+
+export const fallbackPortfolio: PortfolioData = {
+  profile: {
+    name: "Muskan Kumari",
+    role: "Full Stack Developer / Backend Developer",
+    summary:
+      "Computer Science Engineering student specializing in Full Stack and Backend Development, with hands-on experience in HTML, CSS, JavaScript, React.js, Tailwind CSS, Bootstrap, Node.js, Express.js, and MongoDB. Skilled in building responsive, user-friendly web applications, implementing authentication, and integrating APIs. Strong foundation in Data Structures and Algorithms and version control (Git/GitHub). Seeking a Full Stack / Backend Internship to contribute to real-world projects and grow as a developer.",
+    email: "mk7035506@gmail.com",
+    phone: "+91 9102541402",
+    location: "Patna, Bihar, India",
+    linkedinUrl: "",
+    githubUrl: "https://github.com/Muskan-Kumari708",
+    resumeUrl: "/Muskan_Kumari_Resume.pdf",
+    imageUrl: "/profile.jpg",
+    stats: [
+      { value: "100+", label: "LeetCode Problems Solved" },
+      { value: "2", label: "Full-Stack/Web Projects" },
+      { value: "2024–2028", label: "B.Tech CSE" },
+    ],
+  },
+  settings: {
+    siteTitle: "Muskan Kumari | Full Stack Developer",
+    metaDescription:
+      "Portfolio of Muskan Kumari, a computer science student and full stack developer based in Patna, India.",
+    ogImageUrl: "",
+    availableForWork: true,
+    themePreference: "light",
+  },
+  projects: [
+    {
+      _id: "blogify",
+      title: "Blogify: Full-Stack Blog Application",
+      description:
+        "A full-stack blogging platform with secure accounts, rich post workflows, and a responsive server-rendered interface.",
+      role: "Full-stack developer",
+      techTags: [
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Mongoose",
+        "EJS",
+        "HTML",
+        "CSS",
+        "Bootstrap",
+        "Multer",
+        "JWT",
+        "Zod",
+      ],
+      features: [
+        "Full CRUD for blog posts and comments",
+        "Zod validation, JWT authentication, and password hashing",
+        "Role-based access control and post likes",
+        "Multer cover image uploads and responsive EJS views",
+      ],
+      githubUrl: "https://github.com/Muskan-Kumari708/blogify",
+      featured: true,
+      order: 0,
+    },
+    {
+      _id: "zaptro",
+      title: "Zaptro: E-Commerce Frontend Application",
+      description:
+        "A responsive quick-commerce storefront for browsing products and managing a shopping cart.",
+      role: "Frontend developer",
+      techTags: ["HTML", "React.js", "Tailwind CSS", "Clerk"],
+      features: [
+        "Responsive storefront and product listing",
+        "Cart, pagination, and product filtering",
+        "Clerk sign-up, sign-in, and session management in the project",
+      ],
+      liveUrl: "https://zaptro-react-ecommerce.vercel.app",
+      githubUrl: "https://github.com/Muskan-Kumari708/zaptro-react-ecommerce",
+      featured: true,
+      order: 1,
+    },
+  ],
+  skills: [
+    {
+      _id: "languages",
+      name: "Languages",
+      order: 0,
+      skills: ["Java", "Python", "C", "JavaScript (ES6)"].map((name, order) => ({
+        _id: `languages-${order}`,
+        name,
+        order,
+      })),
+    },
+    {
+      _id: "frontend",
+      name: "Frontend",
+      order: 1,
+      skills: [
+        "HTML5",
+        "CSS3",
+        "React.js",
+        "React Router",
+        "Redux Toolkit",
+        "Context API",
+        "Tailwind CSS",
+        "Bootstrap",
+        "Responsive Web Design",
+      ].map((name, order) => ({ _id: `frontend-${order}`, name, order })),
+    },
+    {
+      _id: "backend",
+      name: "Backend",
+      order: 2,
+      skills: [
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Mongoose",
+        "EJS",
+        "API Integration",
+        "Authentication",
+        "Clerk",
+        "Cookies",
+        "Password Hashing",
+        "JWT",
+        "Role-Based Access Control",
+        "Zod Validation",
+      ].map((name, order) => ({ _id: `backend-${order}`, name, order })),
+    },
+    {
+      _id: "tools",
+      name: "Tools",
+      order: 3,
+      skills: ["Git", "GitHub", "VS Code", "IntelliJ IDEA", "Appwrite", "n8n"].map(
+        (name, order) => ({ _id: `tools-${order}`, name, order }),
+      ),
+    },
+    {
+      _id: "core-concepts",
+      name: "Core Concepts",
+      order: 4,
+      skills: [
+        "Data Structures and Algorithms",
+        "Object-Oriented Programming",
+        "Java Collection Framework",
+      ].map((name, order) => ({ _id: `core-${order}`, name, order })),
+    },
+  ],
+  education: [
+    {
+      _id: "btech-cse",
+      degree: "B.Tech in Computer Science Engineering",
+      institution: "R P Sharma Institute of Technology (RPSIT), Patna",
+      affiliation: "Bihar Engineering University (BEU), Patna",
+      startYear: 2024,
+      endYear: 2028,
+      order: 0,
+    },
+  ],
+  achievements: [
+    {
+      _id: "leetcode-100",
+      text: "Solved 100+ LeetCode problems.",
+      order: 0,
+    },
+    {
+      _id: "dsa-practice",
+      text: "Practiced arrays, strings, searching, sorting, recursion, linked lists, stacks, queues, hash maps, and HashSets.",
+      order: 1,
+    },
+  ],
+  strengths: [
+    "Quick learner",
+    "Strong problem-solving mindset",
+    "Attention to detail",
+    "Punctual and reliable",
+    "Actively learns new tools and technologies",
+    "Accepts feedback and improves continuously",
+  ].map((text, order) => ({ _id: `strength-${order}`, text, order })),
+};
