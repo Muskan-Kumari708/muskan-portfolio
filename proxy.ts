@@ -18,7 +18,7 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://res.cloudinary.com",
+    "img-src 'self' data: blob:",
     "font-src 'self' data:",
     `connect-src ${connectionSources.join(" ")}`,
     "object-src 'none'",

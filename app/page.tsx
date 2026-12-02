@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { PublicPortfolio } from "@/components/public/PublicPortfolio";
-import { getPortfolioData } from "@/lib/portfolio";
+import { fallbackPortfolio } from "@/lib/data";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { profile, settings } = await getPortfolioData();
+export function generateMetadata(): Metadata {
+  const { profile, settings } = fallbackPortfolio;
   const image = settings.ogImageUrl || profile.imageUrl;
 
   return {
@@ -26,7 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function HomePage() {
-  const data = await getPortfolioData();
-  return <PublicPortfolio data={data} />;
+export default function HomePage() {
+  return <PublicPortfolio data={fallbackPortfolio} />;
 }
