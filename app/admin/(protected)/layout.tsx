@@ -4,6 +4,7 @@ import {
   ADMIN_SESSION_COOKIE,
   isValidAdminSession,
 } from "@/lib/admin-session";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export default async function ProtectedAdminLayout({
   children,
@@ -17,5 +18,5 @@ export default async function ProtectedAdminLayout({
 
   if (!validSession) redirect("/admin/login");
 
-  return children;
+  return <AdminShell>{children}</AdminShell>;
 }
