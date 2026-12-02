@@ -69,11 +69,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
     }
 
     setStatus("error");
-    setStatusMessage(
-      response.error.toLowerCase().includes("too many")
-        ? "You’ve sent messages too quickly. Please try again later."
-        : response.error,
-    );
+    setStatusMessage(response.error);
   }
 
   const phoneHref = profile.phone.replace(/[^\d+]/g, "");
@@ -148,7 +144,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   autoComplete="name"
                   className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 aria-invalid:border-rose-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                   id="contact-name"
-                  maxLength={100}
+                  maxLength={80}
                   onChange={(event) => updateField("name", event.target.value)}
                   placeholder="Your name"
                   value={values.name}

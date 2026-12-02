@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const contactSchema = z.object({
-  name: z.string().trim().min(2, "Enter at least 2 characters.").max(100),
+  name: z.string().trim().min(2, "Enter at least 2 characters.").max(80),
   email: z.email("Enter a valid email address.").max(254),
   message: z
     .string()
@@ -11,9 +11,9 @@ export const contactSchema = z.object({
   website: z.string().max(0).optional(),
 });
 
-export const loginSchema = z.object({
-  email: z.email("Enter a valid email address.").max(254),
-  password: z.string().min(1, "Enter your password.").max(128),
+export const adminLoginSchema = z.object({
+  username: z.string().trim().min(1, "Enter your username.").max(100),
+  password: z.string().min(1, "Enter your password.").max(256),
 });
 
 export const secureUrlSchema = z
@@ -24,4 +24,4 @@ export const secureUrlSchema = z
   });
 
 export type ContactInput = z.infer<typeof contactSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
+export type AdminLoginInput = z.infer<typeof adminLoginSchema>;

@@ -43,12 +43,6 @@ export async function apiFetch<T>(
     const payload = (await response.json().catch(() => null)) as
       | ApiResponse<T>
       | null;
-    if (response.status === 429) {
-      return {
-        success: false,
-        error: "Too many messages right now. Please try again later.",
-      };
-    }
     if (payload && typeof payload === "object" && "success" in payload) {
       return payload;
     }

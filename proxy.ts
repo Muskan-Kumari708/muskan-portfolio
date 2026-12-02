@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { ADMIN_SESSION_COOKIE, isValidAdminSession } from "@/lib/admin-session";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = randomBytes(16).toString("base64");
   const isDevelopment = process.env.NODE_ENV !== "production";
   const scriptSources = [
@@ -30,6 +31,24 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
+
+  const path = request.nextUrl.pathname;
+  const isAdminPath = path === "/admin" || path.startsWith("/admin/");
+  if (isAdminPath && path !== "/admin/login") {
+    const session = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+    const validSession = await isValidAdminSession(
+      session,
+      process.env.ADMIN_SESSION_SECRET,
+      process.env.ADMIN_USERNAME,
+    );
+
+    if (!validSession) {
+      const response = NextResponse.redirect(new URL("/admin/login", request.url));
+      response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    }
+  }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
