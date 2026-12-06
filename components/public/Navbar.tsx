@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { BriefcaseBusiness, Code2, House, Mail, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
@@ -14,118 +14,140 @@ const links = [
   { label: "Contact", id: "contact" },
 ];
 
+const mobileDockLinks = [
+  { label: "Home", id: "home", icon: House },
+  { label: "About", id: "about", icon: UserRound },
+  { label: "Skills", id: "skills", icon: Code2 },
+  { label: "Projects", id: "projects", icon: BriefcaseBusiness },
+  { label: "Contact", id: "contact", icon: Mail },
+];
+
 export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function updateScrolledState() {
+      setScrolled(window.scrollY > 24);
+    }
+
+    updateScrolledState();
+    window.addEventListener("scroll", updateScrolledState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolledState);
+  }, []);
 
   useEffect(() => {
     const sections = links
       .map(({ id }) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActiveSection(visible.target.id);
-      },
-      { rootMargin: "-22% 0px -62% 0px", threshold: [0, 0.15, 0.35, 0.6] },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    let frame = 0;
+    function updateActiveSection() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const activationLine = window.innerHeight * 0.35;
+        const currentSection = [...sections]
+          .reverse()
+          .find(
+            (section) => section.getBoundingClientRect().top <= activationLine,
+          );
+        const nextSection = currentSection?.id ?? "home";
+        setActiveSection((current) =>
+          current === nextSection ? current : nextSection,
+        );
+        frame = 0;
+      });
+    }
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
-
-  function closeMenu() {
-    setMenuOpen(false);
+  function selectSection(id: string) {
+    setActiveSection(id);
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90">
-      <nav
-        aria-label="Main navigation"
-        className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"
+    <>
+      <header
+        className={`sticky top-0 z-50 border-b border-transparent bg-transparent backdrop-blur-xl transition-colors duration-300 lg:border-b ${
+          scrolled
+            ? "lg:border-transparent lg:bg-white/45 dark:lg:bg-slate-950/45"
+            : "lg:border-slate-200/80 lg:bg-white/90 dark:lg:border-slate-800 dark:lg:bg-slate-950/90"
+        }`}
       >
-        <a
-          aria-label="Muskan Kumari home"
-          className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-bold tracking-tight text-white shadow-md shadow-blue-600/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-          href="#home"
-          onClick={closeMenu}
+        <nav
+          aria-label="Main navigation"
+          className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"
         >
-          MK
-        </a>
+          <a
+            aria-label="Muskan Kumari home"
+            className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-bold tracking-tight text-white shadow-md shadow-blue-600/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            href="#home"
+          >
+            MK
+          </a>
 
-        <div className="hidden items-center gap-1 lg:flex">
-          {links.map((link) => (
+          <div className="hidden items-center gap-1 lg:flex">
+            {links.map((link) => (
+              <a
+                aria-current={
+                  activeSection === link.id ? "location" : undefined
+                }
+                className={`rounded-full px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  activeSection === link.id
+                    ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
+                }`}
+                href={`#${link.id}`}
+                key={link.id}
+                onClick={() => selectSection(link.id)}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
             <a
-              aria-current={activeSection === link.id ? "location" : undefined}
-              className={`rounded-full px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                activeSection === link.id
-                  ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
-              }`}
-              href={`#${link.id}`}
-              key={link.id}
+              className="hidden min-h-11 items-center justify-center rounded-full bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:inline-flex"
+              href="#contact"
             >
-              {link.label}
+              Hire Me
+            </a>
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+      <nav
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden dark:border-slate-800 dark:bg-slate-950/95"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5">
+          {mobileDockLinks.map(({ label, id, icon: Icon }) => (
+            <a
+              aria-current={activeSection === id ? "location" : undefined}
+              className={`focus-visible:outline-inset flex min-h-20 flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-blue-600 ${
+                activeSection === id
+                  ? "text-blue-700 dark:text-blue-300"
+                  : "text-slate-600 hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-300"
+              }`}
+              href={`#${id}`}
+              key={id}
+              onClick={() => selectSection(id)}
+            >
+              <Icon aria-hidden="true" size={22} strokeWidth={2} />
+              <span>{label}</span>
             </a>
           ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <a
-            className="hidden min-h-11 items-center justify-center rounded-full bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:inline-flex"
-            href="#contact"
-          >
-            Hire Me
-          </a>
-          <ThemeToggle />
-          <button
-            aria-controls="mobile-nav"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:hidden dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
-            onClick={() => setMenuOpen((open) => !open)}
-            type="button"
-          >
-            {menuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
-          </button>
         </div>
       </nav>
-
-      <div
-        className={`${menuOpen ? "block" : "hidden"} border-t border-slate-200 bg-white px-5 py-3 lg:hidden dark:border-slate-800 dark:bg-slate-950`}
-        id="mobile-nav"
-      >
-        <div className="mx-auto grid max-w-6xl gap-1 sm:grid-cols-2">
-          {links.map((link) => (
-            <a
-              aria-current={activeSection === link.id ? "location" : undefined}
-              className="flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-200 dark:hover:bg-slate-900"
-              href={`#${link.id}`}
-              key={link.id}
-              onClick={closeMenu}
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            className="mt-1 flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white sm:col-span-2"
-            href="#contact"
-            onClick={closeMenu}
-          >
-            Hire Me
-          </a>
-        </div>
-      </div>
-    </header>
+    </>
   );
 }

@@ -1,6 +1,8 @@
 import { Resend } from "resend";
 import { z } from "zod";
 import { contactSchema } from "@/lib/validation";
+import { consumeContactAttempt, getContactRequestIp } from "@/lib/contact-rate-limit";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const MAX_BODY_BYTES = 12_000;
 const notifyEmailSchema = z.email();
@@ -8,10 +10,11 @@ const notifyEmailSchema = z.email();
 function jsonResponse(
   body: { success: boolean; data?: null; error?: string; fieldErrors?: Record<string, string[]> },
   status: number,
+  extraHeaders: Record<string, string> = {},
 ) {
   return Response.json(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": "no-store", ...extraHeaders },
   });
 }
 
@@ -111,11 +114,45 @@ export async function POST(request: Request) {
     );
   }
 
+  const rateLimit = consumeContactAttempt(getContactRequestIp(request));
+  if (!rateLimit.allowed) {
+    return jsonResponse(
+      {
+        success: false,
+        error: "Too many messages have been sent. Please wait a while and try again.",
+      },
+      429,
+      { "Retry-After": String(rateLimit.retryAfterSeconds) },
+    );
+  }
+
   const { name, email, message } = parsed.data;
   const recipientEmail = parsedNotifyEmail.data;
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
+
+  const supabase = createSupabaseServerClient();
+  if (!supabase) {
+    return jsonResponse(
+      { success: false, error: "The contact form is temporarily unavailable. Please try the email link instead." },
+      503,
+    );
+  }
+
+  const { error: insertError } = await supabase.from("messages").insert({
+    name,
+    email,
+    message,
+    read: false,
+  });
+  if (insertError) {
+    console.error("Contact message storage failed:", insertError);
+    return jsonResponse(
+      { success: false, error: "The message could not be saved right now. Please try again later." },
+      502,
+    );
+  }
 
   try {
     const resend = new Resend(apiKey);

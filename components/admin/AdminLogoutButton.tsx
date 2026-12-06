@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api-client";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function AdminLogoutButton() {
   const router = useRouter();
@@ -12,11 +12,9 @@ export function AdminLogoutButton() {
   async function logout() {
     setSubmitting(true);
     setError("");
-    const response = await apiFetch<null>("/api/admin/logout", {
-      method: "POST",
-    });
-
-    if (!response.success) {
+    const supabase = createSupabaseBrowserClient();
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
       setSubmitting(false);
       setError("Unable to log out right now. Please try again.");
       return;

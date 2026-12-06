@@ -25,8 +25,8 @@ export default function AdminLoginPage() {
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-300">
             Private area
           </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">Sign in</h1>
+          <p className="mt-3 text-sm leading-normal text-slate-600 dark:text-slate-300">
             Enter your admin credentials to continue.
           </p>
           <AdminLoginForm />

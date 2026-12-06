@@ -75,20 +75,20 @@ export function ContactSection({ profile }: ContactSectionProps) {
   const phoneHref = profile.phone.replace(/[^\d+]/g, "");
 
   return (
-    <section className="bg-white py-20 sm:py-28 dark:bg-slate-950" id="contact">
+    <section className="bg-white py-8 sm:py-16 dark:bg-slate-950" id="contact">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="Get in touch"
           title="Have a project or opportunity in mind?"
           description="Send a note and I’ll get back to you as soon as I can."
         />
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-          <aside className="rounded-3xl bg-slate-950 p-6 text-white sm:p-8 dark:bg-slate-900">
-            <h3 className="text-xl font-semibold">Contact details</h3>
-            <p className="mt-3 text-sm leading-7 text-slate-300">
+        <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-8">
+          <aside className="rounded-3xl bg-slate-950 p-5 text-white shadow-sm transition duration-300 hover:scale-[1.01] hover:shadow-xl sm:p-6 dark:bg-slate-900">
+            <h3 className="text-xl font-semibold leading-tight">Contact details</h3>
+            <p className="mt-3 text-justify text-sm font-light leading-normal text-slate-300">
               You can reach me directly using the details below or send a message with the form.
             </p>
-            <ul className="mt-8 space-y-5">
+            <ul className="mt-6 space-y-4">
               <li className="flex items-start gap-3">
                 <Mail aria-hidden="true" className="mt-0.5 shrink-0 text-blue-300" size={18} />
                 <a className="break-all text-sm text-slate-200 hover:text-white" href={`mailto:${profile.email}`}>
@@ -106,7 +106,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 <span className="text-sm text-slate-200">{profile.location}</span>
               </li>
             </ul>
-            <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-700 pt-6">
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-700 pt-5">
               {profile.linkedinUrl.startsWith("https://") ? (
                 <SafeExternalLink
                   aria-label="LinkedIn profile"
@@ -129,11 +129,11 @@ export function ContactSection({ profile }: ContactSectionProps) {
           </aside>
 
           <form
-            className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:scale-[1.005] hover:shadow-lg sm:p-6 dark:border-slate-800 dark:bg-slate-900"
             noValidate
             onSubmit={submitContact}
           >
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-100" htmlFor="contact-name">
                   Name
@@ -147,6 +147,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   maxLength={80}
                   onChange={(event) => updateField("name", event.target.value)}
                   placeholder="Your name"
+                  suppressHydrationWarning
                   value={values.name}
                 />
                 {errors.name ? <p className="mt-1.5 text-sm text-rose-700 dark:text-rose-300" id="contact-name-error">{errors.name}</p> : null}
@@ -164,6 +165,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   maxLength={254}
                   onChange={(event) => updateField("email", event.target.value)}
                   placeholder="you@example.com"
+                  suppressHydrationWarning
                   type="email"
                   value={values.email}
                 />
@@ -182,7 +184,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
               <textarea
                 aria-describedby={errors.message ? "contact-message-error" : "contact-message-count"}
                 aria-invalid={Boolean(errors.message)}
-                className="min-h-40 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-base leading-7 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 aria-invalid:border-rose-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-h-40 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-base leading-relaxed text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 aria-invalid:border-rose-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 id="contact-message"
                 maxLength={2000}
                 onChange={(event) => updateField("message", event.target.value)}
@@ -207,7 +209,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
 
             <div aria-live="polite" className="mt-5 min-h-6" role="status">
               {statusMessage ? (
-                <p className={`text-sm leading-6 ${status === "success" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}>
+                <p className={`text-sm leading-normal ${status === "success" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}>
                   {statusMessage}
                 </p>
               ) : null}
@@ -215,6 +217,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
             <button
               className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
               disabled={status === "sending"}
+              suppressHydrationWarning
               type="submit"
             >
               {status === "sending" ? (

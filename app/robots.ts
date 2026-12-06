@@ -1,3 +1,4 @@
+// Defines crawler access rules and advertises the sitemap location.
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {

@@ -42,6 +42,7 @@ export function ThemeToggle() {
       aria-label={`Switch to ${dark ? "light" : "dark"} theme`}
       className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
       onClick={toggleTheme}
+      suppressHydrationWarning
       type="button"
     >
       {dark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}

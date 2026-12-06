@@ -35,7 +35,7 @@ export function FormField({
       </label>
       {multiline ? (
         <textarea
-          className={`${controlClassName} min-h-28 resize-y leading-6`}
+          className={`${controlClassName} min-h-28 resize-y leading-relaxed`}
           id={id}
           maxLength={maxLength}
           onChange={handleChange}

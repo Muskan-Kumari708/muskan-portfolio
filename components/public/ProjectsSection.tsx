@@ -8,52 +8,45 @@ import { SectionHeading } from "@/components/public/SectionHeading";
 
 export function ProjectsSection({ projects }: { projects: Project[] }) {
   return (
-    <section className="bg-white py-20 sm:py-28 dark:bg-slate-950" id="projects">
+    <section className="bg-white py-8 sm:py-16 dark:bg-slate-950" id="projects">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <SectionHeading
             eyebrow="Selected work"
             title="Projects built to solve real problems"
-            description="A selection of applications where I explored the full development process, from data and logic to the details people see."
           />
         </Reveal>
         {projects.length ? (
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-2">
             {projects.map((project) => (
               <Reveal key={project._id}>
-                <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                  <div className="relative flex aspect-[16/8] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 dark:from-slate-800 dark:via-blue-950/60 dark:to-indigo-950/60">
+                <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:scale-[1.01] hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+                  <div className="relative flex aspect-[16/6] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 dark:from-slate-800 dark:via-blue-950/60 dark:to-indigo-950/60">
                     {project.imageUrl ? (
                       <Image
                         alt={`${project.title} preview`}
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                         fill
                         sizes="(max-width: 1024px) 100vw, 50vw"
                         src={project.imageUrl}
                       />
                     ) : (
-                      <div aria-hidden="true" className="flex flex-col items-center gap-3 text-blue-700/70 dark:text-blue-300/70">
-                        <Layers3 size={42} strokeWidth={1.3} />
-                        <span className="text-sm font-semibold tracking-wide">{project.title}</span>
+                      <div aria-hidden="true" className="flex items-center justify-center text-blue-700/70 dark:text-blue-300/70">
+                        <Layers3 size={36} strokeWidth={1.3} />
                       </div>
                     )}
-                    {project.featured ? (
-                      <span className="absolute left-5 top-5 rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-xs font-bold text-blue-700 shadow-sm backdrop-blur dark:border-slate-600 dark:bg-slate-900/90 dark:text-blue-300">
-                        Featured
-                      </span>
-                    ) : null}
                   </div>
-                  <div className="flex flex-1 flex-col p-6 sm:p-8">
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
                     <div>
-                      <h3 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                      <h3 className="text-xl font-semibold leading-tight tracking-tight text-slate-950 dark:text-white">
                         {project.title}
                       </h3>
                       {project.role ? (
-                        <p className="mt-2 text-sm font-medium text-blue-700 dark:text-blue-300">
+                        <p className="mt-1.5 text-sm font-medium text-blue-700 dark:text-blue-300">
                           {project.role}
                         </p>
                       ) : null}
-                      <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">
+                      <p className="mt-2 text-left text-sm font-light leading-normal text-slate-600 sm:text-justify dark:text-slate-300">
                         {project.description}
                       </p>
                       {project.impact ? (
@@ -63,7 +56,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
                       ) : null}
                     </div>
                     {project.features.length ? (
-                      <ul className="mt-5 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      <ul className="mt-4 space-y-1.5 text-sm leading-normal text-slate-600 dark:text-slate-300">
                         {project.features.map((feature) => (
                           <li className="flex gap-2.5" key={feature}>
                             <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-blue-600" />
@@ -73,10 +66,10 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
                       </ul>
                     ) : null}
                     {project.techTags.length ? (
-                      <ul aria-label="Technologies used" className="mt-6 flex flex-wrap gap-2">
+                      <ul aria-label="Technologies used" className="mt-4 flex flex-wrap gap-1.5">
                         {project.techTags.map((tag) => (
                           <li
-                            className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                            className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                             key={tag}
                           >
                             {tag}
@@ -84,7 +77,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
                         ))}
                       </ul>
                     ) : null}
-                    <div className="mt-auto flex flex-wrap gap-3 pt-7">
+                    <div className="mt-auto flex flex-wrap gap-3 pt-5">
                       {project.liveUrl ? (
                         <SafeExternalLink
                           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"

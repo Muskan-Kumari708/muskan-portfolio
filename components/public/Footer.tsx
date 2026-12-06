@@ -15,7 +15,7 @@ const footerLinks = [
 export function Footer({ profile }: { profile: Profile }) {
   return (
     <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
           <div>
             <a
@@ -25,7 +25,7 @@ export function Footer({ profile }: { profile: Profile }) {
             >
               MK
             </a>
-            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-600 dark:text-slate-300">
+            <p className="mt-4 max-w-sm text-justify text-sm font-light leading-normal text-slate-600 dark:text-slate-300">
               {profile.name} · {profile.role}
             </p>
             <div className="mt-4 flex gap-2">
@@ -50,7 +50,7 @@ export function Footer({ profile }: { profile: Profile }) {
             </div>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Explore</h2>
+            <h2 className="text-sm font-semibold leading-tight text-slate-900 dark:text-white">Explore</h2>
             <nav aria-label="Footer navigation" className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
               {footerLinks.map(([label, id]) => (
                 <a
@@ -64,7 +64,7 @@ export function Footer({ profile }: { profile: Profile }) {
             </nav>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Let’s connect</h2>
+            <h2 className="text-sm font-semibold leading-tight text-slate-900 dark:text-white">Let’s connect</h2>
             <a
               className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:text-blue-300"
               href={`mailto:${profile.email}`}

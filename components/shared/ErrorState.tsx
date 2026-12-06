@@ -15,8 +15,8 @@ export function ErrorState({
       className="rounded-2xl border border-rose-200 bg-rose-50 p-6 dark:border-rose-900 dark:bg-rose-950/40"
       role="alert"
     >
-      <h3 className="font-semibold text-rose-950 dark:text-rose-100">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-rose-800 dark:text-rose-200">
+      <h3 className="font-semibold leading-tight text-rose-950 dark:text-rose-100">{title}</h3>
+      <p className="mt-2 text-sm leading-normal text-rose-800 dark:text-rose-200">
         {description}
       </p>
       {onRetry ? (

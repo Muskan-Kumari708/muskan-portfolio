@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE, isValidAdminSession } from "@/lib/admin-session";
+import { createServerClient } from "@supabase/ssr";
 
 export async function proxy(request: NextRequest) {
   const nonce = randomBytes(16).toString("base64");
@@ -14,12 +14,23 @@ export async function proxy(request: NextRequest) {
   const connectionSources = [
     "'self'",
     ...(isDevelopment ? ["ws:", "wss:"] : []),
+    ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+      ? [new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin]
+      : []),
+  ];
+  const imageSources = [
+    "'self'",
+    "data:",
+    "blob:",
+    ...(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+      ? [new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin]
+      : []),
   ];
   const contentSecurityPolicy = [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src ${imageSources.join(" ")}`,
     "font-src 'self' data:",
     `connect-src ${connectionSources.join(" ")}`,
     "object-src 'none'",
@@ -35,19 +46,54 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isAdminPath = path === "/admin" || path.startsWith("/admin/");
   if (isAdminPath && path !== "/admin/login") {
-    const session = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-    const validSession = await isValidAdminSession(
-      session,
-      process.env.ADMIN_SESSION_SECRET,
-      process.env.ADMIN_USERNAME,
-    );
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const key =
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-    if (!validSession) {
+    if (!url || !key) {
       const response = NextResponse.redirect(new URL("/admin/login", request.url));
       response.headers.set("Content-Security-Policy", contentSecurityPolicy);
       response.headers.set("Cache-Control", "no-store");
       return response;
     }
+
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    const supabase = createServerClient(url, key, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          for (const { name, value, options } of cookiesToSet) {
+            response.cookies.set(name, value, options);
+          }
+        },
+      },
+    });
+
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) {
+      const redirectResponse = NextResponse.redirect(new URL("/admin/login", request.url));
+      redirectResponse.headers.set("Content-Security-Policy", contentSecurityPolicy);
+      redirectResponse.headers.set("Cache-Control", "no-store");
+      return redirectResponse;
+    }
+
+    const { data: adminRow } = await supabase
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+    if (!adminRow) {
+      const redirectResponse = NextResponse.redirect(new URL("/admin/login", request.url));
+      redirectResponse.headers.set("Content-Security-Policy", contentSecurityPolicy);
+      redirectResponse.headers.set("Cache-Control", "no-store");
+      return redirectResponse;
+    }
+
+    response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+    return response;
   }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });

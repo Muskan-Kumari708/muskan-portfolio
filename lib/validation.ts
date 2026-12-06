@@ -11,11 +11,6 @@ export const contactSchema = z.object({
   website: z.string().max(0).optional(),
 });
 
-export const adminLoginSchema = z.object({
-  username: z.string().trim().min(1, "Enter your username.").max(100),
-  password: z.string().min(1, "Enter your password.").max(256),
-});
-
 export const secureUrlSchema = z
   .string()
   .trim()
@@ -24,4 +19,3 @@ export const secureUrlSchema = z
   });
 
 export type ContactInput = z.infer<typeof contactSchema>;
-export type AdminLoginInput = z.infer<typeof adminLoginSchema>;

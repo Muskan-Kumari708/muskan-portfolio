@@ -1,9 +1,11 @@
+// Renders the public portfolio and its Person structured data.
 import type { Metadata } from "next";
 import { PublicPortfolio } from "@/components/public/PublicPortfolio";
-import { fallbackPortfolio } from "@/lib/data";
+import { PersonJsonLd } from "@/components/public/PersonJsonLd";
+import { getPortfolioData } from "@/lib/portfolio-data";
 
-export function generateMetadata(): Metadata {
-  const { profile, settings } = fallbackPortfolio;
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile, settings } = await getPortfolioData();
   const image = settings.ogImageUrl || profile.imageUrl;
 
   return {
@@ -15,6 +17,7 @@ export function generateMetadata(): Metadata {
       siteName: profile.name,
       title: settings.siteTitle,
       description: settings.metaDescription,
+      url: "/",
       images: image ? [{ url: image, alt: profile.name }] : undefined,
     },
     twitter: {
@@ -26,6 +29,13 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function HomePage() {
-  return <PublicPortfolio data={fallbackPortfolio} />;
+export default async function HomePage() {
+  const portfolio = await getPortfolioData();
+
+  return (
+    <>
+      <PublicPortfolio data={portfolio} />
+      <PersonJsonLd profile={portfolio.profile} />
+    </>
+  );
 }

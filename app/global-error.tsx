@@ -19,8 +19,8 @@ export default function GlobalError({
       <body className="flex min-h-screen items-center justify-center bg-white px-5 text-slate-950 dark:bg-slate-950 dark:text-white">
         <main className="max-w-lg text-center">
           <p className="text-sm font-bold uppercase tracking-[0.22em] text-blue-600">Portfolio</p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight">Something went wrong</h1>
-          <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">
+          <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight">Something went wrong</h1>
+          <p className="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">
             The site hit an unexpected problem. Please try again.
           </p>
           <button

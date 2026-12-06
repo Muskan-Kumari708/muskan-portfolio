@@ -29,7 +29,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </span>
             <span>
               <span className="block text-sm font-semibold">Portfolio Admin</span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">Demo workspace</span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400">Supabase workspace</span>
             </span>
           </Link>
           <div className="flex items-center gap-2">
@@ -64,12 +64,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <main className="min-w-0">
-          <aside
-            className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
-            role="note"
-          >
-            <strong>Demo mode:</strong> changes are saved only in this browser. They do not change the public website.
-          </aside>
           {children}
         </main>
       </div>

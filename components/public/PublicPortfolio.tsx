@@ -1,3 +1,4 @@
+// Composes all visible sections of the public portfolio page.
 import type { PortfolioData } from "@/types/portfolio";
 import { Navbar } from "@/components/public/Navbar";
 import { Hero } from "@/components/public/Hero";
@@ -8,7 +9,7 @@ import { ProjectsSection } from "@/components/public/ProjectsSection";
 import { AchievementsSection } from "@/components/public/AchievementsSection";
 import { ContactSection } from "@/components/public/ContactSection";
 import { Footer } from "@/components/public/Footer";
-import { PersonJsonLd } from "@/components/public/PersonJsonLd";
+import { ScrollControls } from "@/components/public/ScrollControls";
 
 export function PublicPortfolio({ data }: { data: PortfolioData }) {
   return (
@@ -20,6 +21,7 @@ export function PublicPortfolio({ data }: { data: PortfolioData }) {
         Skip to content
       </a>
       <Navbar />
+      <ScrollControls />
       <main id="main-content">
         <Hero profile={data.profile} settings={data.settings} />
         <AboutSection profile={data.profile} />
@@ -33,7 +35,6 @@ export function PublicPortfolio({ data }: { data: PortfolioData }) {
         <ContactSection profile={data.profile} />
       </main>
       <Footer profile={data.profile} />
-      <PersonJsonLd profile={data.profile} />
     </>
   );
 }

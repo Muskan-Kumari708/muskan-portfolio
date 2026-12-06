@@ -8,10 +8,10 @@ export function AdminPageHeader({
   return (
     <header className="mb-7">
       <p className="text-xs font-bold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-300">
-        Demo editor
+        Portfolio editor
       </p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="mt-3 max-w-3xl leading-7 text-slate-600 dark:text-slate-300">
+      <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h1>
+      <p className="mt-3 max-w-3xl leading-relaxed text-slate-600 dark:text-slate-300">
         {description}
       </p>
     </header>
@@ -38,14 +38,14 @@ export function DemoSaveActions({
           onClick={onReset}
           type="button"
         >
-          Restore demo values
+          Reload saved values
         </button>
         <button
           className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           onClick={onSave}
           type="button"
         >
-          Save in this browser
+          Save to Supabase
         </button>
       </div>
     </div>
@@ -55,7 +55,7 @@ export function DemoSaveActions({
 export function DemoLoading() {
   return (
     <p aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300" role="status">
-      Loading browser demo data…
+      Loading Supabase data…
     </p>
   );
 }

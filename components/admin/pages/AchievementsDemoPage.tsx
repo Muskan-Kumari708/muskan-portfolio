@@ -1,77 +1,59 @@
 "use client";
 
-import {
-  AdminPageHeader,
-  DemoLoading,
-  DemoSaveActions,
-} from "@/components/admin/AdminPageHeader";
+import { useEffect, useState } from "react";
+import { AdminPageHeader, DemoLoading, DemoSaveActions } from "@/components/admin/AdminPageHeader";
 import { FormField } from "@/components/admin/FormField";
-import { useLocalDemoData } from "@/components/admin/useLocalDemoData";
-import {
-  achievementsDemoSchema,
-  defaultDemoAchievements,
-  demoStorageKeys,
-} from "@/lib/admin-demo-data";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-type AchievementDraft = (typeof defaultDemoAchievements)[number];
+type Entry = { id: string; text: string; sort_order: number };
 
 export function AchievementsDemoPage() {
-  const store = useLocalDemoData(
-    demoStorageKeys.achievements,
-    achievementsDemoSchema,
-    defaultDemoAchievements,
-  );
+  const [draft, setDraft] = useState<Entry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState("");
 
-  function updateAchievement(index: number, patch: Partial<AchievementDraft>) {
-    store.setDraft((current) =>
-      current.map((achievement, achievementIndex) =>
-        achievementIndex === index ? { ...achievement, ...patch } : achievement,
-      ),
-    );
+  async function load() {
+    setLoading(true);
+    const supabase = createSupabaseBrowserClient();
+    const { data, error } = await supabase.from("achievements").select("*").order("sort_order");
+    if (error) setStatus(error.message);
+    setDraft((data ?? []).map((row) => ({ id: row.id, text: row.text, sort_order: row.sort_order })));
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  async function save() {
+    setStatus("Saving…");
+    const supabase = createSupabaseBrowserClient();
+    const { data: existing } = await supabase.from("achievements").select("id");
+    const ids = draft.map((item) => item.id);
+    const removed = (existing ?? []).map((item) => item.id).filter((id) => !ids.includes(id));
+    const { error } = await supabase.from("achievements").upsert(draft.map((item, index) => ({ id: item.id, text: item.text, sort_order: index })));
+    if (error) { setStatus(error.message); return; }
+    if (removed.length) {
+      const deleted = await supabase.from("achievements").delete().in("id", removed);
+      if (deleted.error) { setStatus(deleted.error.message); return; }
+    }
+    setStatus("Saved to Supabase.");
   }
 
   return (
     <>
-      <AdminPageHeader title="Achievements" description="Edit the sample achievement list used in the portfolio." />
-      {!store.ready ? (
-        <DemoLoading />
-      ) : (
-        <div className="space-y-5">
-          <div className="flex justify-end">
-            <button
-              className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:hover:bg-slate-900"
-              disabled={store.draft.length >= 100}
-              onClick={() => store.setDraft((current) => [...current, {
-                _id: `demo-achievement-${Date.now()}`,
-                text: "New achievement",
-                order: current.length,
-              }])}
-              type="button"
-            >
-              Add achievement
-            </button>
-          </div>
-          {store.draft.map((achievement, index) => (
-            <section
-              className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-end sm:p-6"
-              key={achievement._id}
-            >
-              <div className="min-w-0 flex-1">
-                <FormField id={`achievement-${index}`} label={`Achievement ${index + 1}`} value={achievement.text} onChange={(value) => updateAchievement(index, { text: value })} maxLength={1000} multiline required />
-              </div>
-              <button
-                aria-label={`Remove achievement ${index + 1}`}
-                className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:text-rose-300 dark:hover:bg-rose-950"
-                onClick={() => store.setDraft((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                type="button"
-              >
-                Remove
-              </button>
-            </section>
-          ))}
-          <DemoSaveActions status={store.status} onSave={store.save} onReset={store.reset} />
-        </div>
-      )}
+      <AdminPageHeader title="Achievements & certifications" description="Manage live achievements and certification details." />
+      {loading ? <DemoLoading /> : <div className="space-y-5">
+        <div className="flex justify-end"><button className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold" onClick={() => setDraft((current) => [...current, { id: `achievement-${crypto.randomUUID()}`, text: "New achievement", sort_order: current.length }])} type="button">Add achievement</button></div>
+        {draft.map((achievement, index) => (
+          <section className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6" key={achievement.id}>
+            <div className="min-w-0 flex-1"><FormField id={`achievement-${index}`} label={`Achievement ${index + 1}`} value={achievement.text} onChange={(value) => setDraft((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, text: value } : item))} multiline required /></div>
+            <button className="self-end text-sm font-semibold text-rose-700" onClick={() => setDraft((current) => current.filter((_, itemIndex) => itemIndex !== index))} type="button">Remove</button>
+          </section>
+        ))}
+        <DemoSaveActions status={status} onSave={() => void save()} onReset={() => void load()} />
+      </div>}
     </>
   );
 }

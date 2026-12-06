@@ -1,22 +1,22 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  ADMIN_SESSION_COOKIE,
-  isValidAdminSession,
-} from "@/lib/admin-session";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 
 export default async function ProtectedAdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
-  const validSession = await isValidAdminSession(
-    session,
-    process.env.ADMIN_SESSION_SECRET,
-    process.env.ADMIN_USERNAME,
-  );
+  const supabase = await createSupabaseAuthServerClient();
+  if (!supabase) redirect("/admin/login");
 
-  if (!validSession) redirect("/admin/login");
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) redirect("/admin/login");
+
+  const { data: adminRow, error: adminError } = await supabase
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+  if (adminError || !adminRow) redirect("/admin/login");
 
   return <AdminShell>{children}</AdminShell>;
 }

@@ -15,7 +15,7 @@ export function AchievementsSection({
 }: AchievementsSectionProps) {
   return (
     <section
-      className="bg-slate-50 py-20 sm:py-28 dark:bg-slate-900/40"
+      className="bg-slate-50 py-8 sm:py-16 dark:bg-slate-900/40"
       id="achievements"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -25,21 +25,21 @@ export function AchievementsSection({
             title="Steady practice, lasting growth"
           />
         </Reveal>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <Reveal>
-            <article className="h-full rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-950">
+            <article className="h-full rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:scale-[1.01] hover:shadow-lg sm:p-6 dark:border-slate-800 dark:bg-slate-950">
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                   <Award aria-hidden="true" size={20} />
                 </span>
-                <h3 className="text-xl font-semibold text-slate-950 dark:text-white">
+                <h3 className="text-xl font-semibold leading-tight text-slate-950 dark:text-white">
                   Achievements
                 </h3>
               </div>
               {achievements.length ? (
-                <ul className="mt-6 space-y-4">
+                <ul className="mt-5 space-y-3">
                   {achievements.map((achievement) => (
-                    <li className="flex gap-3 text-sm leading-7 text-slate-600 dark:text-slate-300" key={achievement._id}>
+                    <li className="flex gap-3 text-left text-sm leading-normal text-slate-600 sm:text-justify dark:text-slate-300" key={achievement._id}>
                       <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-blue-600" />
                       {achievement.text}
                     </li>
@@ -53,20 +53,20 @@ export function AchievementsSection({
             </article>
           </Reveal>
           <Reveal>
-            <article className="h-full rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-950">
+            <article className="h-full rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:scale-[1.01] hover:shadow-lg sm:p-6 dark:border-slate-800 dark:bg-slate-950">
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                   <HeartHandshake aria-hidden="true" size={20} />
                 </span>
-                <h3 className="text-xl font-semibold text-slate-950 dark:text-white">
+                <h3 className="text-xl font-semibold leading-tight text-slate-950 dark:text-white">
                   Strengths
                 </h3>
               </div>
               {strengths.length ? (
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {strengths.map((strength) => (
                     <li
-                      className="rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium leading-6 text-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      className="rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium leading-normal text-slate-700 dark:bg-slate-900 dark:text-slate-200"
                       key={strength._id}
                     >
                       {strength.text}
