@@ -1,35 +1,36 @@
 # Muskan Kumari Portfolio
 
-A responsive, single-page developer portfolio built with Next.js. Public portfolio content lives in TypeScript source in `lib/data.ts`; there is no database. Contact form submissions are emailed through Resend. The protected admin area is a demo editor: it saves changes in the current browser's `localStorage` and does not update the public website.
-
-## Tech stack
-
-- Next.js App Router and React
-- TypeScript with strict checking
-- Tailwind CSS
-- Zod validation
-- Resend for contact email
-- `jose` signed admin sessions
-- Vercel deployment in the Mumbai region (`bom1`)
+A responsive developer portfolio built with Next.js and TypeScript. Public profile and portfolio content are read from Supabase. The protected admin panel uses Supabase Auth and saves portfolio changes to Supabase.
 
 ## Features
 
-- Responsive portfolio from Navbar through Footer, with dark/light theme toggle
-- Profile, education, skills, projects, achievements, contact form and SEO metadata
-- Generated sitemap and robots file; admin pages are excluded from indexing
-- Loading, not-found, page error and global error UI
-- Contact form sends validated messages through Resend; messages are not stored by this app
-- Admin login with signed HTTP-only session cookie, same-origin checks and basic login throttling
-- Demo admin editors for profile, projects, skills, education, achievements and settings
-- Admin demo edits are stored only in this browser and do not change the public portfolio
+- Public portfolio with profile, education, skills, projects, achievements, contact form, and responsive navigation
+- Supabase Auth email/password login for the admin panel
+- Admin profile and site settings editing
+- Create, update, and remove projects, skill categories/items, education entries, and achievements
+- Upload project images to the public Supabase Storage bucket named `project-images`
+- Save contact form submissions in Supabase `messages` and send email notifications with Resend
+- Admin Messages inbox with read/unread and delete actions
+- Dark/light theme toggle
+- SEO metadata, Person structured data, `robots.txt`, and `sitemap.xml`
+- Loading, not-found, page error, and global error UI
 
-## How to update portfolio content
+The public page reads content through `lib/portfolio-data.ts`. If Supabase is not configured, its queries fail, or the required profile/settings rows are missing, the app uses the fallback content in `lib/data.ts`.
 
-Public portfolio content lives in `lib/data.ts`. Edit the relevant profile, settings, projects, skills, education or achievements data in that file, then commit and push the change to GitHub. When the Vercel project is connected to that repository, Vercel automatically builds and deploys the updated site.
+## Tech stack
+
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- Zod
+- Supabase PostgreSQL, Auth, and Storage
+- Resend
+- Vitest
 
 ## Local setup
 
-Use Node.js 20 or newer and npm.
+Requirements: Node.js 20.9 or newer and npm.
 
 1. Install dependencies:
 
@@ -37,91 +38,142 @@ Use Node.js 20 or newer and npm.
    npm install
    ```
 
-2. Copy `.env.example` to `.env.local`:
+2. Create a Supabase project and complete the [Supabase setup](#supabase-setup) below.
+
+3. Copy the example environment file:
 
    ```powershell
    Copy-Item .env.example .env.local
    ```
 
-   On macOS or Linux, use `cp .env.example .env.local`.
+   Add your own project values to `.env.local`. Do not copy real credentials into source files.
 
-3. Fill in the environment variables listed below. Generate a session secret with:
+4. Configure Resend if you want contact submissions to send email. See [Resend sender setup](#resend-sender-setup).
 
-   ```bash
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
-   ```
-
-4. Start the development server:
+5. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-5. Open `http://localhost:3000`. Admin sign-in is at `/admin/login`.
+6. Open `http://localhost:3000`. Admin sign-in is at `/admin/login`.
+
+## Supabase setup
+
+1. Create a Supabase project and note its project URL and publishable key.
+2. Open the project's **SQL Editor**, then run [`supabase/schema.sql`](./supabase/schema.sql). It creates the portfolio tables and policies, seeds the current portfolio data, and creates the `project-images` storage bucket and policies.
+3. In **Authentication → Users**, create the admin user with an email and password. Use the same email in the SQL statement below, replacing the example address:
+
+   ```sql
+   insert into public.admin_users (user_id)
+   select id
+   from auth.users
+   where email = 'admin@example.com'
+   on conflict (user_id) do nothing;
+   ```
+
+   Confirm the statement added one row. The account must have a matching `admin_users.user_id` to use the admin panel.
+4. The schema script creates the public `project-images` bucket. Public visitors can read uploaded images; only authenticated admins can upload, update, or delete them.
+5. Add the environment variables described below to `.env.local`.
+
+The schema script is safe to rerun for its policies, triggers, and seeded rows. Portfolio seed rows with matching IDs are updated to the values in the script.
 
 ## Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site origin used by metadata, sitemap and robots. Use `http://localhost:3000` locally and the deployed HTTPS URL in production. |
-| `RESEND_API_KEY` | Server-side Resend API key used to send contact messages. Keep it private. |
-| `CONTACT_NOTIFY_EMAIL` | Inbox that receives contact form messages. |
-| `ADMIN_USERNAME` | Username required to sign in to the admin area. |
-| `ADMIN_PASSWORD` | Password required to sign in to the admin area. Keep it private. |
-| `ADMIN_SESSION_SECRET` | Secret used to sign and verify admin session tokens. Use at least 32 random characters; generate one with the command above. |
+These are the variables present in [`.env.example`](./.env.example). Replace placeholders locally or in the deployment dashboard; do not put real values in this README.
 
-`.env.example` contains placeholders only. Never commit `.env.local` or put secrets in source code.
+| Variable | Purpose | Public or secret |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL used for metadata, structured data, sitemap, and robots. Use the local origin for development and the deployed HTTPS origin in production. | Public configuration |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL used by the browser and server clients. | Public configuration |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key used by the browser and server clients; access is controlled by RLS. | Public key; not a secret |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key. The current app does not read or require it. If used by future server-only code, it must stay server-side and must never use a `NEXT_PUBLIC_` prefix. | Secret; currently unused |
+| `RESEND_API_KEY` | API key used by the contact route to send notification email. | Server-side secret |
+| `CONTACT_NOTIFY_EMAIL` | Destination inbox for contact form notifications. | Server-side configuration; not an API secret |
+
+Never commit `.env.local` or any real API key, password, or service-role key. `.env.local` is ignored by Git.
 
 ## Vercel deployment
 
-1. Push the project to a Git repository and import that repository in Vercel.
-2. In the Vercel project dashboard, open **Settings → Environment Variables**.
-3. Add every variable from the table above for each environment where the site will run (Production, Preview and/or Development). Set `NEXT_PUBLIC_SITE_URL` to the correct HTTPS origin for that deployment. Set `CONTACT_NOTIFY_EMAIL` to the inbox that should receive messages.
-4. Confirm the Resend API key is active and the sender setup below is appropriate for the recipient.
-5. Deploy the project.
-6. After changing any Vercel environment variable, redeploy so the new value is loaded.
+1. Import the Git repository into Vercel.
+2. In **Project Settings → Environment Variables**, set the variables from the table above for the environments you use. `SUPABASE_SERVICE_ROLE_KEY` is not required by the current application.
+3. Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS URL. Add the Supabase project URL and publishable key. Add the Resend key and recipient inbox if the contact email feature should be enabled.
+4. Confirm the Supabase schema, RLS policies, admin user mapping, and Resend sender are configured.
+5. Deploy. Redeploy after changing environment variables so the deployment loads the new values.
 
-`vercel.json` configures the deployment region as `bom1` (Mumbai).
+`vercel.json` configures the `bom1` (Mumbai) region.
 
-### Resend sender setup
+## Resend sender setup
 
-The contact route currently sends from `onboarding@resend.dev`. Resend's onboarding sender only delivers to the email address used to create the Resend account. To deliver to a different recipient, verify a custom domain in Resend and change the `from` address in `app/api/contact/route.ts` to an address on that verified domain. Keep the visitor's address in `Reply-To` so replies go to them.
+The contact route currently sends from `Muskan Kumari Portfolio <onboarding@resend.dev>`. Resend's onboarding sender only delivers to the email address associated with the Resend account. To send to another inbox, verify a custom domain in Resend and change the `from` address in `app/api/contact/route.ts` to an address on that verified domain. The visitor's email is used as `Reply-To`.
 
-## Admin and security notes
+The contact API saves the message before sending email. If saving fails, it returns an error and does not send. If email delivery fails after the save, the message remains available in the admin inbox.
 
-- The admin area is a demo only. Editors save data in this browser's `localStorage`; the data is not shared across browsers and does not change the public website, whose content comes from `lib/data.ts`.
-- The Messages admin page is informational. Real contact messages are sent by email through Resend and are not stored on the server or shown in an admin inbox.
-- Admin login and contact email sending each allow up to five attempts per IP per 15-minute window in each running server process. These are in-memory limits; on serverless hosting they are less strict because requests can reach different instances and the state is not shared.
-- Admin session cookies use `HttpOnly` and `SameSite=Strict`; `Secure` is enabled in production. The signed session expires after eight hours.
-- Contact requests also check the request origin, validate input, check a honeypot field and limit the request body size. The in-memory limit may reset when a serverless instance restarts or route requests to another instance.
-- `robots.txt` disallows `/admin` and `/api`; all `/admin` pages also include `noindex,nofollow`. The sitemap contains only the public home page. These crawler directives are not access control; admin access is protected by the signed session.
-- Do not commit `.env.local`. It is ignored by Git.
+## Security notes
 
-## Profile image
-
-The current profile photo is stored at `public/profile.jpg`, and `lib/data.ts` points to it with `profile.imageUrl: "/profile.jpg"`. To replace it, put the new image at `public/profile.jpg` (keeping the same filename), or update `profile.imageUrl` in `lib/data.ts` to match the new file path. If the image cannot load, the site shows an `MK` placeholder.
+- Row Level Security is enabled for portfolio, messages, and admin tables in the schema. Public visitors can read portfolio content and insert contact messages; admin writes and message management require an authenticated admin membership.
+- `proxy.ts` checks the Supabase Auth user and their `admin_users` row before allowing protected admin routes. The protected admin layout checks them again.
+- The application uses the Supabase publishable key with RLS. The service-role key is not used by current application code and must not be exposed if it is ever added to server-only code.
+- Contact requests validate the origin, content type, size, and form fields, and check a honeypot field.
+- Contact rate limiting allows up to five attempts per IP per 15-minute window in each running server process. It is in-memory, so it is not shared across serverless instances and may reset when a process restarts.
+- `robots.txt` disallows `/admin` and `/api`; crawler rules are not access control. Admin access is enforced by authentication, membership checks, and RLS.
 
 ## Project structure
 
 ```text
 app/
-  admin/                 Admin metadata and routes
-    (protected)/         Authenticated dashboard and demo pages
-  api/
-    admin/               Login and logout handlers
-    contact/             Resend contact handler
-  page.tsx               Public portfolio page
-  robots.ts              Crawler rules
-  sitemap.ts             Public sitemap
+  admin/
+    (protected)/
+      achievements/page.tsx
+      dashboard/page.tsx
+      education/page.tsx
+      messages/page.tsx
+      profile/page.tsx
+      projects/page.tsx
+      settings/page.tsx
+      skills/page.tsx
+    login/page.tsx
+  api/contact/route.ts
+  layout.tsx
+  page.tsx
+  robots.ts
+  sitemap.ts
 components/
-  admin/                 Admin shell, demo editors and localStorage hook
-  public/                Portfolio sections
-  shared/                Theme, loading and error UI
+  admin/
+    pages/
+  public/
+  shared/
 lib/
-  data.ts                Public portfolio content
-  admin-demo-data.ts     Demo schemas and browser-storage defaults
-  admin-session.ts       Signed session helpers
-  validation.ts          Zod request schemas
-proxy.ts                 Security headers and admin session redirect
-public/                  Static assets, including profile.jpg and the resume PDF
+  supabase/
+    browser.ts
+    server.ts
+  admin-messages.ts
+  contact-rate-limit.ts
+  data.ts
+  portfolio-data.ts
+  validation.ts
+public/
+  images/projects/
+  Muskan_Kumari_Resume.pdf
+  profile.jpg
+supabase/
+  schema.sql
+tests/
+  admin-messages.test.ts
+  contact-api.test.ts
+  contact-rate-limit.test.ts
+  contact-validation.test.ts
+  proxy-admin-auth.test.ts
+types/
+  portfolio.ts
+proxy.ts
 ```
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the Vitest suite |
